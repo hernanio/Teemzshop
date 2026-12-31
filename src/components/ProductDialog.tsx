@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { category, fullName, img, product, products, sizeToConfirm, subtitle, wa, type Product } from "../data/catalog";
 import { useStore } from "../lib/store";
-import { facesOf } from "../lib/spin";
+import { facesOf, stageMode } from "../lib/spin";
 import { WhatsApp } from "./icons";
 import { Modal } from "./Modal";
 import { Colors, Qty, Sizes } from "./Options";
@@ -93,6 +93,7 @@ function Detail({ p }: { p: Product }) {
                 <Turntable
                   ref={tt}
                   faces={faces}
+                  mode={stageMode(p)}
                   className="size-full"
                   label={`${fullName(p)} — arraste para girar`}
                   auto={6500}

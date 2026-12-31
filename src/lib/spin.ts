@@ -25,7 +25,13 @@ export function facesOf(p: Product): Face[] {
   if (!p.cut) {
     out.push({ src: imgLarge(p.id), thumb: img(p.id), label: "Fotografia", kind: "foto", cut: false });
     p.gallery.forEach((k) =>
-      out.push({ src: imgGallery(p.id, k), thumb: imgGallery(p.id, k), label: `Fotografia ${k + 1}`, kind: "foto", cut: false }),
+      out.push({
+        src: imgGallery(p.id, k),
+        thumb: imgGallery(p.id, k),
+        label: `Fotografia ${k + 1}`,
+        kind: "foto",
+        cut: (p as Product & { galCut?: boolean }).galCut === true,
+      }),
     );
     return out;
   }
@@ -38,7 +44,16 @@ export function facesOf(p: Product): Face[] {
 
   p.gallery
     .filter((k) => !skip.has(k))
-    .forEach((k) => out.push({ src: imgGallery(p.id, k), thumb: imgGallery(p.id, k), label: "Detalhe", kind: "foto", cut: false }));
+    .forEach((k) =>
+      out.push({
+        src: imgGallery(p.id, k),
+        thumb: imgGallery(p.id, k),
+        label: "Detalhe",
+        kind: "foto",
+        // galCut: as fotografias da galeria já foram recortadas (fundo removido)
+        cut: (p as Product & { galCut?: boolean }).galCut === true,
+      }),
+    );
 
   if (p.back)
     out.push({
@@ -70,3 +85,12 @@ export const isShirt = (p: Product) =>
   [CAT.curta, CAT.longa, CAT.cropped, CAT.infantil, CAT.treino, CAT.fato, CAT.meias, CAT.chapeus].includes(
     p.cat as never,
   );
+
+/** Categorias cujas vistas são fotografias de produto (calçado, chapéus, meias):
+ *  giram mal em 3D — mostram-se em passagem 2D, sem deformar. */
+export const PHOTO_CATS = new Set<number>([27, 37, 32, 28, 63]);
+
+/** Modo de palco adequado a cada peça: recortes giram em 3D (é o efeito da
+ *  loja), fotografias com fundo passam em 2D para não deformarem. */
+export const stageMode = (p: Product): "spin" | "fade" =>
+  p.cut && !PHOTO_CATS.has(p.cat) ? "spin" : "fade";

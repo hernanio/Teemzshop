@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { fullName, subtitle, type Product } from "../data/catalog";
 import { flyToCart } from "../lib/fly";
 import { useStore } from "../lib/store";
-import { facesOf, flipFaces } from "../lib/spin";
+import { facesOf, flipFaces, stageMode } from "../lib/spin";
 import { Turntable, type TurntableHandle } from "./Turntable";
 
 export function ProductCard({ p }: { p: Product }) {
@@ -48,6 +48,7 @@ export function ProductCard({ p }: { p: Product }) {
             <Turntable
               ref={tt}
               faces={faces}
+            mode={stageMode(p)}
               label={`Ver ${fullName(p)}`}
               onTap={() => setOpenId(p.id)}
               onChange={setAngle}

@@ -20,6 +20,10 @@ type Props = {
   hint?: string;
   /** sombra de contacto por baixo */
   shadow?: boolean;
+  /** "spin": roda em 3D (recortes). "fade": passa de vista em vista em 2D
+   *  (fotografias com fundo, onde o 3D distorcia). Por omissão é escolhido
+   *  automaticamente: 3D só quando todas as vistas são recortes. */
+  mode?: "spin" | "fade" | "auto";
   imgClassName?: string;
   onChange?: (i: number) => void;
 };
@@ -30,7 +34,7 @@ const mod = (n: number, m: number) => ((n % m) + m) % m;
  * Palco 3D com inércia: arrasta para girar, solta e ele assenta na vista mais
  * próxima. Com uma só imagem comporta-se como inspeção (inclina e volta).
  */
-export const Turntable = forwardRef<TurntableHandle, Props>(function Turntable(
+const SpinStage = forwardRef<TurntableHandle, Props>(function SpinStage(
   { faces, label, className = "", depth = 0.3, onTap, auto = 0, controls = false, hint, shadow = true, imgClassName = "", onChange },
   ref,
 ) {
@@ -345,4 +349,160 @@ export const Turntable = forwardRef<TurntableHandle, Props>(function Turntable(
       )}
     </div>
   );
+});
+
+/* ------------------------------------------------------------------------ *
+ * FadeStage — para vistas que são fotografias (sapatilhas, chinelos, chapéus).
+ * O giro em 3D distorcia-as: aqui a peça mantém a proporção real e passa de
+ * uma vista para a outra com um deslize curto e um leve zoom.
+ * ------------------------------------------------------------------------ */
+const FadeStage = forwardRef<TurntableHandle, Props>(function FadeStage(
+  { faces, label, className = "", onTap, auto = 0, controls = false, hint, imgClassName = "", onChange },
+  ref,
+) {
+  const n = Math.max(1, faces.length);
+  const [i, setI] = useState(0);
+  const iRef = useRef(0);
+  const [dx, setDx] = useState(0);
+  const [used, setUsed] = useState(false);
+  const [showHint, setShowHint] = useState(true);
+  const [held, setHeld] = useState(false);
+  const d = useRef({ on: false, id: -1, x0: 0, y0: 0, t0: 0, moved: false });
+
+  const go = useCallback((k: number) => {
+    const m = ((k % n) + n) % n;
+    iRef.current = m;
+    setI(m);
+    onChange?.(m);
+  }, [n, onChange]);
+
+  useImperativeHandle(ref, () => ({
+    go,
+    next: () => go(iRef.current + 1),
+    prev: () => go(iRef.current - 1),
+  }), [go]);
+
+  /* passagem automática, se pedida */
+  useEffect(() => {
+    if (!auto || n < 2) return;
+    const t = setInterval(() => go(iRef.current + 1), auto);
+    return () => clearInterval(t);
+  }, [auto, go, n]);
+
+  useEffect(() => {
+    if (!hint) return;
+    const t = setTimeout(() => setShowHint(false), 6500);
+    return () => clearTimeout(t);
+  }, [hint]);
+
+  const down = (e: React.PointerEvent) => {
+    if (e.button !== 0) return;
+    d.current = { on: true, id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: e.timeStamp, moved: false };
+    setHeld(true);
+    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+  };
+  const move = (e: React.PointerEvent) => {
+    const s = d.current;
+    if (!s.on || e.pointerId !== s.id) return;
+    const ddx = e.clientX - s.x0, ddy = e.clientY - s.y0;
+    if (!s.moved && Math.abs(ddx) + Math.abs(ddy) > 8) { s.moved = true; setUsed(true); }
+    if (!s.moved) return;
+    setDx(Math.max(-70, Math.min(70, ddx * 0.55)));
+  };
+  const up = (e: React.PointerEvent) => {
+    const s = d.current;
+    if (!s.on || e.pointerId !== s.id) return;
+    s.on = false;
+    setHeld(false);
+    const quick = e.timeStamp - s.t0 < 320;
+    const far = Math.abs(dx) > 34;
+    setDx(0);
+    if (far) go(iRef.current + (dx < 0 ? 1 : -1));
+    else if (!s.moved && quick) onTap?.();
+    d.current.moved = false;
+  };
+  const key = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowRight") { e.preventDefault(); go(iRef.current + 1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); go(iRef.current - 1); }
+    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTap?.(); }
+  };
+
+  return (
+    <div className={`relative ${className}`}>
+      <div
+        role="button"
+        tabIndex={0}
+        aria-label={label}
+        aria-roledescription={n > 1 ? "galeria de vistas: arraste ou use as setas" : "peça para inspecionar"}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={up}
+        onKeyDown={key}
+        className={`absolute inset-0 overflow-hidden [touch-action:pan-y] ${held ? "cursor-grabbing" : "cursor-grab"}`}
+      >
+        {faces.map((f, k) => {
+          const on = k === i;
+          return (
+            <img
+              key={`${f.src}-${k}`}
+              src={f.src}
+              alt={on ? f.label : ""}
+              draggable={false}
+              className={`pointer-events-none absolute inset-0 size-full object-contain transition-[opacity,transform] duration-[520ms] [transition-timing-function:var(--ease-out-quint)] ${
+                f.cut ? "cut-shadow" : "mix-blend-multiply"
+              } ${imgClassName}`}
+              style={{
+                opacity: on ? 1 : 0,
+                transform: on ? `translateX(${dx}px) scale(${held ? 1.012 : 1})` : `translateX(${dx * 0.4}px) scale(1.03)`,
+              }}
+            />
+          );
+        })}
+      </div>
+
+      {hint && n > 1 && !used && showHint && (
+        <span className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-ink/80 px-3 py-1.5 text-[0.78rem] font-semibold text-ice-50 backdrop-blur-sm">
+          {hint}
+        </span>
+      )}
+
+      {controls && n > 1 && (
+        <div className="absolute inset-x-0 -bottom-12 flex flex-wrap items-center justify-center gap-1.5">
+          {faces.map((f, k) => (
+            <button
+              key={`${f.src}-c`}
+              type="button"
+              onClick={() => go(k)}
+              aria-pressed={k === i}
+              className={`min-h-9 rounded-full px-3 text-[0.82rem] font-semibold transition-all duration-300 ${
+                k === i ? "bg-claret-800 text-ice-50" : "bg-ice-200 text-ink/70 hover:bg-ice-300"
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+});
+
+/**
+ * Palco de produto. Escolhe sozinho o modo: roda em 3D quando as vistas são
+ * recortes com transparência; passa em 2D quando alguma vista é fotografia
+ * (o 3D deformava as fotos com fundo — sapatilhas, chinelos, chapéus).
+ */
+export const Turntable = forwardRef<TurntableHandle, Props>(function Turntable(props, ref) {
+  const inner = useRef<TurntableHandle>(null);
+  useImperativeHandle(ref, () => ({
+    go: (i: number) => inner.current?.go(i),
+    next: () => inner.current?.next(),
+    prev: () => inner.current?.prev(),
+  }), []);
+  const mode = props.mode ?? "auto";
+  const useSpin = mode === "spin" || (mode === "auto" && props.faces.every((f) => f.cut));
+  return useSpin
+    ? <SpinStage {...props} ref={inner} />
+    : <FadeStage {...props} ref={inner} />;
 });

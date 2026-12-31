@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState } from "react";
 import { CAT, category, fullName, img, product, wa } from "../data/catalog";
-import { facesOf } from "../lib/spin";
+import { facesOf, stageMode } from "../lib/spin";
 import { Turntable } from "./Turntable";
 import { flyToCart } from "../lib/fly";
 import { useStore } from "../lib/store";
@@ -50,6 +50,7 @@ export function Footwear() {
                 initial="in" animate="on" exit="out" transition={{ type: "spring", stiffness: 130, damping: 19 }}>
                 <Turntable
                   faces={facesOf(p)}
+                  mode={stageMode(p)}
                   className="size-full"
                   label={`Ver ${fullName(p)} — arraste para girar`}
                   onTap={() => setOpenId(p.id)}
