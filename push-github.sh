@@ -32,7 +32,13 @@ case "$CODE" in
 esac
 
 cd "$(dirname "$0")"
-git rev-parse --verify main >/dev/null
+# a pasta pode vir de um zip sem histórico: cria o repositório se faltar
+if ! git rev-parse --git-dir >/dev/null 2>&1; then
+  echo "→ a iniciar repositório local…"
+  git init -q -b main
+  git add -A
+  git -c user.name="Tee Mz" -c user.email="store@teemz.shop" commit -q -m "Tee Mz storefront"
+fi
 echo "→ a enviar $(git rev-list --count main) commit(s) / $(git ls-files | wc -l) ficheiros…"
 git -c credential.helper= push --quiet \
   "https://x-access-token:$TOKEN@github.com/$LOGIN/$REPO_NAME.git" main:main
