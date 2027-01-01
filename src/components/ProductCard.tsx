@@ -19,9 +19,19 @@ export function ProductCard({ p }: { p: Product }) {
     say(`${p.title}${size ? `, ${size}` : ""}, no pedido`);
   };
 
-  // inclinação suave da peça inteira a acompanhar o rato
+  // inclinação suave da peça a acompanhar o dedo/rato.
+  // No telemóvel não há hover: a inclinação acontece enquanto se toca.
+  const poke = useRef(false);
   const tilt = (e: React.PointerEvent) => {
-    if (e.pointerType !== "mouse" || !tile.current) return;
+    if (!tile.current) return;
+    if (e.pointerType !== "mouse") {
+      // só inclina com o dedo em cima (não durante o deslizar da página)
+      if (e.type === "pointerdown") {
+        poke.current = true;
+        tile.current.classList.add("touching");
+      }
+      if (!poke.current) return;
+    }
     const b = tile.current.getBoundingClientRect();
     const x = (e.clientX - b.left) / b.width - 0.5;
     const y = (e.clientY - b.top) / b.height - 0.5;
@@ -31,16 +41,21 @@ export function ProductCard({ p }: { p: Product }) {
     tile.current.style.setProperty("--my", `${(y * 100 + 50).toFixed(1)}%`);
   };
   const untilt = () => {
+    poke.current = false;
+    tile.current?.classList.remove("touching");
     tile.current?.style.setProperty("--rx", "0deg");
     tile.current?.style.setProperty("--ry", "0deg");
   };
 
   return (
-    <article className="card group flex h-full flex-col">
+    <article data-reveal className="card group flex h-full flex-col">
       <div className="relative">
         <div
           ref={tile}
+          onPointerDownCapture={tilt}
           onPointerMove={tilt}
+          onPointerUp={untilt}
+          onPointerCancel={untilt}
           onPointerLeave={untilt}
           className="tilt-card relative aspect-[5/6] w-full rounded-2xl bg-ice-200"
         >
@@ -58,7 +73,7 @@ export function ProductCard({ p }: { p: Product }) {
           </div>
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+            className="sheen pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-500 group-hover:opacity-100"
             style={{ background: "radial-gradient(60% 55% at var(--mx,50%) var(--my,50%), rgb(255 255 255 / .5), transparent 70%)" }}
           />
 

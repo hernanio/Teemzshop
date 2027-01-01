@@ -12,8 +12,10 @@ import { Hero } from "./components/Hero";
 import { Mozambique } from "./components/Mozambique";
 import { ProductDialog } from "./components/ProductDialog";
 import { StoreProvider, useStore } from "./lib/store";
+import { installReveal } from "./lib/reveal";
 
 export default function App() {
+  useEffect(() => installReveal(), []);
   return (
     <MotionConfig reducedMotion="user">
       <StoreProvider>

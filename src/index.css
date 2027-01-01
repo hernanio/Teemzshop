@@ -140,7 +140,22 @@
   }
   .card:hover .quick, .quick:focus-within { opacity: 1; transform: none; }
 }
-@media (hover: none) { .quick { display: none; } }
+@media (hover: none) {
+  /* toque: o brilho e a inclinação seguem o dedo */
+  .tilt-card.touching .sheen { opacity: 1; }
+  /* no telemóvel não há hover: os tamanhos ficam à vista, por baixo da
+     fotografia (em cima dela tapavam a peça) */
+  .quick {
+    position: static; inset: auto; display: flex; margin-top: 8px;
+    opacity: 1; transform: none;
+  }
+  .quick { gap: 3px; padding: 4px; }
+  .quick button {
+    min-width: 0; min-height: 40px; padding: 0 2px; font-size: .85rem;
+    border: 1px solid var(--color-ice-300); border-radius: 7px; background: #fff;
+  }
+  .quick button:active { background: var(--color-claret-800); color: var(--color-ice-50); }
+}
 
 /* Grão muito subtil: dá textura de impressão ao ecrã inteiro */
 .grain {
@@ -187,6 +202,19 @@
   will-change: transform;
 }
 .cat-tile:hover { box-shadow: 0 30px 60px -34px rgb(38 8 15 / .55); }
+@media (hover: none) {
+  /* toque: as peças abrem e a fotografia aproxima-se ao carregar */
+  .cat-tile:active { box-shadow: 0 30px 60px -34px rgb(38 8 15 / .55); }
+  .cat-tile:active .m1 { transform: translate(-9%, 1%) rotate(-11deg); }
+  .cat-tile:active .m2 { transform: translateY(-4%) scale(1.03); }
+  .cat-tile:active .m3 { transform: translate(9%, 1%) rotate(11deg); }
+  .cat-tile:active .one { transform: translateY(-3%) scale(1.06) rotate(-2deg); }
+  .cat-tile:active .photo { transform: scale(1.05); }
+  .cat-tile:active .go { transform: translate(3px, -3px); }
+  .cat-tile .m1, .cat-tile .m2, .cat-tile .m3, .cat-tile .one, .cat-tile .photo, .cat-tile .go {
+    transition: transform .5s var(--ease-out-quint);
+  }
+}
 @media (hover: hover) {
   .cat-tile:hover .m1 { transform: translate(-9%, 1%) rotate(-11deg); }
   .cat-tile:hover .m2 { transform: translateY(-4%) scale(1.03); }
@@ -207,6 +235,9 @@
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  /* exceções: nada de deslocação, mas o site continua vivo */
+  [data-reveal] { transition: opacity .45s linear !important; transform: none !important; }
+  .cat-tile img, .tilt-card { transition-duration: .3s !important; }
 }
 
 /* ---- Polimento de movimento (lote 1) ---------------------------------- */
@@ -227,6 +258,45 @@
   0%, 100% { transform: translateY(0) }
   50% { transform: translateY(-2px) }
 }
+/* Com "reduzir movimento" ligado no telemóvel: sem deslocação, mas a peça
+   continua a respirar em opacidade — não fica um site morto. */
 @media (prefers-reduced-motion: reduce) {
-  .cut-shadow { animation: none !important; }
+  .cut-shadow { animation: teemz-breathe-slow 9s ease-in-out infinite !important; }
+}
+
+/* ---- Movimento para telemóvel (o que faltava) -------------------------- *
+ * No telemóvel não há hover: as animações que só existiam em :hover nunca
+ * apareciam. Aqui ficam as que funcionam ao toque e ao scroll.
+ */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(18px) scale(.985);
+  transition:
+    opacity .55s var(--ease-out-quint),
+    transform .7s var(--ease-out-quint);
+  transition-delay: calc(var(--i, 0) * 55ms);
+  will-change: opacity, transform;
+}
+[data-reveal].in { opacity: 1; transform: none; }
+
+/* toque: a peça responde ao dedo (não há hover para dar esse retorno) */
+.card:active .tilt-card {
+  box-shadow: 0 22px 40px -26px rgb(38 8 15 / .5);
+  transition-duration: .14s;
+}
+.cat-tile:active {
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(.985);
+}
+.btn:active { transform: translateY(1px) scale(.99); }
+
+/* na dúvida (ou com "remover animações" ligado no telefone) mostramos sempre
+   a entrada em cena, apenas sem deslocamento — o site nunca parece parado */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] { transform: none; transition: opacity .4s linear; }
+  [data-reveal].in { opacity: 1; }
+  .card:active .tilt-card { transform: none; }
+}
+@keyframes teemz-breathe-slow {
+  0%, 100% { opacity: 1 }
+  50% { opacity: .93 }
 }
