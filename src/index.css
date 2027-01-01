@@ -236,12 +236,11 @@
 .field:focus { outline: 2px solid var(--color-claret-600); outline-offset: -1px; }
 .field::placeholder { color: #73606a; }
 
+/* O telemóvel do dono tem "remover animações" ligado no sistema, e isso estava
+   a apagar o site todo (cabides, entradas, giros). O pedido é que o telemóvel
+   seja igual ao computador, por isso aqui só se desliga o scroll suave. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
-  /* exceções: nada de deslocação, mas o site continua vivo */
-  [data-reveal] { transition: opacity .45s linear !important; transform: none !important; }
-  .cat-tile img, .tilt-card { transition-duration: .3s !important; }
 }
 
 /* ---- Polimento de movimento (lote 1) ---------------------------------- */
@@ -255,18 +254,15 @@
     animation-iteration-count: infinite;
     animation-delay: 1.2s;
   }
-  /* a peça respira devagar enquanto ninguém lhe toca */
-  .cut-shadow { animation: teemz-breathe 6.5s ease-in-out infinite; }
 }
+/* a peça respira devagar enquanto ninguém lhe toca (só transform) */
+.cut-shadow { animation: teemz-breathe 6.5s ease-in-out infinite; }
 @keyframes teemz-breathe {
   0%, 100% { transform: translateY(0) }
   50% { transform: translateY(-2px) }
 }
-/* Com "reduzir movimento" ligado no telemóvel: sem deslocação, mas a peça
-   continua a respirar em opacidade — não fica um site morto. */
-@media (prefers-reduced-motion: reduce) {
-  .cut-shadow { animation: teemz-breathe-slow 9s ease-in-out infinite !important; }
-}
+/* (a respiração do recorte é a de cima, em transform: nunca em opacity —
+   animar opacity aqui sobrepunha-se às vistas e mostrava todas ao mesmo tempo) */
 
 /* ---- Movimento para telemóvel (o que faltava) -------------------------- *
  * No telemóvel não há hover: as animações que só existiam em :hover nunca
@@ -293,14 +289,4 @@
 }
 .btn:active { transform: translateY(1px) scale(.99); }
 
-/* na dúvida (ou com "remover animações" ligado no telefone) mostramos sempre
-   a entrada em cena, apenas sem deslocamento — o site nunca parece parado */
-@media (prefers-reduced-motion: reduce) {
-  [data-reveal] { transform: none; transition: opacity .4s linear; }
-  [data-reveal].in { opacity: 1; }
-  .card:active .tilt-card { transform: none; }
-}
-@keyframes teemz-breathe-slow {
-  0%, 100% { opacity: 1 }
-  50% { opacity: .93 }
-}
+

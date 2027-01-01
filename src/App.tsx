@@ -17,7 +17,7 @@ import { installReveal } from "./lib/reveal";
 export default function App() {
   useEffect(() => installReveal(), []);
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig>
       <StoreProvider>
         <Progress />
         <Intro />
@@ -58,7 +58,6 @@ function Progress() {
 function Intro() {
   const [on, setOn] = useState(false);
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (sessionStorage.getItem("teemz.intro")) return;
     sessionStorage.setItem("teemz.intro", "1");
     setOn(true);

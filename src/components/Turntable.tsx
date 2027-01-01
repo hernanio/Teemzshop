@@ -150,7 +150,7 @@ const SpinStage = forwardRef<TurntableHandle, Props>(function SpinStage(
 
   /* ---------- medida / visibilidade ---------- */
   useEffect(() => {
-    reduced.current = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    reduced.current = false; // paridade telemóvel/computador (pedido do dono)
     const el = stage.current;
     if (!el) return;
     const measure = () => {
@@ -185,7 +185,7 @@ const SpinStage = forwardRef<TurntableHandle, Props>(function SpinStage(
 
   /* entrada suave: a peça chega ligeiramente virada */
   useEffect(() => {
-    if (reduced.current || n === 1) return;
+    if (n === 1) return;
     st.current.rot = -22;
     st.current.aim = 0;
     run();

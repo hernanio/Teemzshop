@@ -1,4 +1,4 @@
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import { fullName, img, imgLarge, product } from "../data/catalog";
 import { useStore } from "../lib/store";
@@ -8,11 +8,10 @@ const SOCKS = [116, 115, 114];
 export function Mozambique() {
   const { price, setOpenId } = useStore();
   const ref = useRef<HTMLElement>(null);
-  const still = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const word = useTransform(scrollYProgress, [0, 1], still ? ["0%", "0%"] : ["7%", "-7%"]);
-  const y = useTransform(scrollYProgress, [0, 1], still ? [0, 0] : [70, -40]);
-  const turn = useTransform(scrollYProgress, [0, 0.5, 1], still ? [0, 0, 0] : [-26, 0, 26]);
+  const word = useTransform(scrollYProgress, [0, 1], ["7%", "-7%"]);
+  const y = useTransform(scrollYProgress, [0, 1], [70, -40]);
+  const turn = useTransform(scrollYProgress, [0, 0.5, 1], [-26, 0, 26]);
   const shirt = product(37);
 
   return (

@@ -43,7 +43,7 @@ export function Rail() {
 
   useEffect(() => {
     const s = sim.current;
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const still = false; // o dono quer o mesmo movimento no telemóvel
     const step = (now: number) => {
       const dt = Math.min(0.032, (now - s.last) / 1000 || 0.016);
       s.last = now;
@@ -102,7 +102,6 @@ export function Rail() {
 
   // Entrada: as camisas chegam a deslizar pelo varão e param a balançar.
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     sim.current.x = 760;
     kick.current();
   }, []);

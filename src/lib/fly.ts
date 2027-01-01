@@ -2,7 +2,7 @@
 export function flyToCart(from: Element | null | undefined) {
   const target = document.getElementById("botao-pedido");
   const src = from?.querySelector("img") ?? (from instanceof HTMLImageElement ? from : null);
-  if (!target || !src || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!target || !src) return;
   const a = src.getBoundingClientRect();
   const b = target.getBoundingClientRect();
   const el = document.createElement("img");

@@ -1,5 +1,5 @@
 import { ArrowDown } from "lucide-react";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import { products, shop, wa } from "../data/catalog";
 import { Rail } from "./Rail";
@@ -7,10 +7,9 @@ import { WhatsApp } from "./icons";
 
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
-  const still = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const lift = useTransform(scrollYProgress, [0, 1], still ? [0, 0] : [0, -70]);
-  const fade = useTransform(scrollYProgress, [0, 0.85], [1, still ? 1 : 0.25]);
+  const lift = useTransform(scrollYProgress, [0, 1], [0, -70]);
+  const fade = useTransform(scrollYProgress, [0, 0.85], [1, 0.25]);
 
   // holofote que segue o ponteiro na parede bordô
   const light = (e: React.PointerEvent) => {
