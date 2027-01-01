@@ -1,7 +1,8 @@
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, PersonStanding, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { category, fullName, img, product, products, sizeToConfirm, subtitle, wa, type Product } from "../data/catalog";
+import { category, fullName, img, imgBody, product, products, sizeToConfirm, subtitle, wa, type Product } from "../data/catalog";
+import { CORPO } from "../data/corpo";
 import { useStore } from "../lib/store";
 import { facesOf, stageMode } from "../lib/spin";
 import { WhatsApp } from "./icons";
@@ -29,6 +30,7 @@ function Detail({ p }: { p: Product }) {
   const [qty, setQty] = useState(1);
   const [warn, setWarn] = useState(false);
   const [view, setView] = useState(0);
+  const [corpo, setCorpo] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
   const tt = useRef<TurntableHandle>(null);
   const faces = facesOf(p);
@@ -36,6 +38,7 @@ function Detail({ p }: { p: Product }) {
   useEffect(() => {
     scroller.current?.scrollTo(0, 0);
     setView(0);
+    setCorpo(false);
   }, [p.id]);
 
   // setas do teclado giram a peça enquanto a ficha está aberta
@@ -90,21 +93,34 @@ function Detail({ p }: { p: Product }) {
             />
             <div className="relative">
               <div className="relative h-[min(46dvh,420px)] lg:h-[min(60dvh,600px)]">
-                <Turntable
-                  ref={tt}
-                  faces={faces}
-                  mode={stageMode(p)}
-                  className="size-full"
-                  label={`${fullName(p)} — arraste para girar`}
-                  auto={6500}
-                  depth={faces.length > 1 ? 0.26 : 0.12}
-                  onChange={setView}
-                  hint={faces.length > 1 ? "Arraste para girar" : undefined}
-                  imgClassName="lg:scale-[1.02]"
-                />
+                {corpo ? (
+                  <motion.img
+                    key="corpo"
+                    src={imgBody(p.id)}
+                    alt={`${fullName(p)} vestida num manequim`}
+                    initial={{ opacity: 0, scale: 1.02 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                    className="absolute inset-0 size-full rounded-2xl object-contain"
+                    draggable={false}
+                  />
+                ) : (
+                  <Turntable
+                    ref={tt}
+                    faces={faces}
+                    mode={stageMode(p)}
+                    className="size-full"
+                    label={`${fullName(p)} — arraste para girar`}
+                    auto={6500}
+                    depth={faces.length > 1 ? 0.26 : 0.12}
+                    onChange={setView}
+                    hint={faces.length > 1 ? "Arraste para girar" : undefined}
+                    imgClassName="lg:scale-[1.02]"
+                  />
+                )}
               </div>
 
-              {faces.length > 1 && (
+              {faces.length > 1 && !corpo && (
                 <>
                   <button
                     type="button"
@@ -126,9 +142,9 @@ function Detail({ p }: { p: Product }) {
               )}
 
               <p className="mt-3 text-center text-[0.86rem] font-semibold tracking-wide uppercase opacity-60" aria-live="polite">
-                {faces[view]?.label}
+                {corpo ? "No corpo" : faces[view]?.label}
                 {faces[view]?.note && <span className="ml-2 normal-case tracking-normal opacity-80">({faces[view].note})</span>}
-                {faces.length > 1 && <span className="ml-2 opacity-60">{faces.length} vistas</span>}
+                {faces.length > 1 && !corpo && <span className="ml-2 opacity-60">{faces.length} vistas</span>}
               </p>
 
               {faces.length > 1 && (
@@ -148,6 +164,18 @@ function Detail({ p }: { p: Product }) {
                     </button>
                   ))}
                 </div>
+              )}
+
+              {CORPO.has(p.id) && (
+                <button
+                  type="button"
+                  onClick={() => setCorpo((v) => !v)}
+                  aria-pressed={corpo}
+                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-[10px] border border-claret-800/25 bg-ice-50/90 px-3 py-2.5 text-[0.95rem] font-semibold text-claret-800 transition-colors hover:bg-claret-800 hover:text-ice-50 active:scale-[.995]"
+                >
+                  <PersonStanding className="size-5" />
+                  {corpo ? "Voltar às vistas da peça" : "Ver como fica no meu corpo"}
+                </button>
               )}
             </div>
           </motion.div>

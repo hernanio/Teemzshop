@@ -40,6 +40,8 @@ export const img = (id: number) => `/img/${id}.webp`;
 export const imgLarge = (id: number) => `/img/${id}-l.webp`;
 export const imgBack = (id: number) => `/img/${id}-b.webp`;
 export const imgGallery = (id: number, k: number) => `/img/${id}-g${k}.webp`;
+/** fotografia da peça vestida num manequim (ver no corpo) */
+export const imgBody = (id: number) => `/img/${id}-m.webp`;
 
 /** Linha secundária: distingue manga curta de manga comprida, que na loja têm o mesmo nome. */
 export const subtitle = (p: Product) => {
