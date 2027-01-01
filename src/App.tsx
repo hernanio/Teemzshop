@@ -10,17 +10,19 @@ import { Footwear } from "./components/Footwear";
 import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
 import { Mozambique } from "./components/Mozambique";
-import { Preload } from "./components/Preload";
 import { ProductDialog } from "./components/ProductDialog";
 import { StoreProvider, useStore } from "./lib/store";
 import { installReveal } from "./lib/reveal";
 
 export default function App() {
   useEffect(() => installReveal(), []);
+  // avisa o ecrã de arranque (index.html) de que a aplicação está montada
+  useEffect(() => {
+    (window as Window & { __teemzReady?: boolean }).__teemzReady = true;
+  }, []);
   return (
     <MotionConfig>
       <StoreProvider>
-        <Preload />
         <Progress />
         <Header />
         <main>

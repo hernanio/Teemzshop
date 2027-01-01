@@ -6,10 +6,75 @@
     <meta name="theme-color" content="#43101f" />
     <meta name="description" content="Tee Mz: camisas de clubes e seleções 26/27, fatos de treino, kits infantis, sapatilhas e chinelos em Maputo. Peça pelo WhatsApp." />
     <link rel="icon" href="/img/favicon.png" />
+
+    <style>
+      /* Ecrã de arranque: aparece antes de qualquer JavaScript. */
+      html { background: #380d1a; }
+      #boot {
+        position: fixed; inset: 0; z-index: 90; display: grid; place-items: center;
+        background: #43101f; color: #eef4f7;
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        transition: transform .72s cubic-bezier(.76, 0, .24, 1);
+      }
+      #boot.sai { transform: translateY(-101%); }
+      #boot .b-halo {
+        position: absolute; inset: 0; opacity: .7;
+        background: radial-gradient(42rem 30rem at 50% 42%, rgb(179 203 217 / .16), transparent 70%);
+      }
+      #boot .b-box { position: relative; display: flex; width: min(78vw, 22rem); flex-direction: column; align-items: center; }
+      #boot .b-mark { width: auto; height: 5rem; aspect-ratio: 436 / 526; background: #b3cbd9;
+        -webkit-mask: url("/img/logo.webp") center / contain no-repeat; mask: url("/img/logo.webp") center / contain no-repeat; }
+      #boot .b-name { margin-top: 1rem; font-size: .78rem; font-weight: 600; letter-spacing: .5em; text-transform: uppercase; color: #eef4f7cc; }
+      #boot .b-num { margin-top: 1.75rem; font-size: clamp(2.4rem, 11vw, 3.4rem); line-height: 1; font-weight: 600;
+        font-variant-numeric: tabular-nums; }
+      #boot .b-num sup { font-size: .42em; vertical-align: super; color: #b3cbd9; margin-left: .15em; }
+      #boot .b-bar { margin-top: 1.25rem; height: 3px; width: 100%; border-radius: 999px; background: #eef4f726; overflow: hidden; }
+      #boot .b-fill { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #b3cbd9, #eef4f7); transition: width .18s ease-out; }
+      #boot .b-sub { margin-top: 1rem; font-size: .86rem; color: #c9d9e2b3; }
+    </style>
     <title>Tee Mz | Camisas de futebol, sapatilhas e chinelos em Maputo</title>
   </head>
   <body>
     <div id="root"></div>
+    <div id="boot" role="status" aria-live="polite" aria-label="A carregar">
+      <div class="b-halo"></div>
+      <div class="b-box">
+        <span class="b-mark"></span>
+        <span class="b-name">Tee Mz</span>
+        <div class="b-num"><span id="boot-num">0</span><sup>%</sup></div>
+        <div class="b-bar"><div class="b-fill" id="boot-fill"></div></div>
+        <p class="b-sub">A preparar a vitrine…</p>
+      </div>
+    </div>
+    <script>
+      /* Contagem 0→100% do carregamento. Só fecha quando a aplicação avisa que
+         está montada (window.__teemzReady) — assim não fica um ecrã branco. */
+      (function () {
+        var num = document.getElementById("boot-num");
+        var fill = document.getElementById("boot-fill");
+        var boot = document.getElementById("boot");
+        var t0 = performance.now();
+        var alvo = 0;
+        function tick(now) {
+          var t = now - t0;
+          var pronto = window.__teemzReady === true;
+          var teto = pronto && t > 620 ? 100 : Math.min(92, 10 + t / 9);
+          alvo += (teto - alvo) * 0.18;
+          if (t > 8000) alvo = 100;   // rede de segurança: nunca prende o utilizador
+          var n = Math.min(100, Math.round(alvo));
+          num.textContent = n;
+          fill.style.width = n + "%";
+          boot.setAttribute("aria-label", "A carregar, " + n + " por cento");
+          if (n >= 100) {
+            boot.classList.add("sai");
+            setTimeout(function () { boot.remove(); document.documentElement.style.background = ""; }, 760);
+            return;
+          }
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
