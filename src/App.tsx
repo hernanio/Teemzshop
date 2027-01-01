@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, MotionConfig, useScroll, useSpring } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { CartDrawer } from "./components/CartDrawer";
 import { Catalog } from "./components/Catalog";
 import { Categories } from "./components/Categories";
@@ -10,6 +10,7 @@ import { Footwear } from "./components/Footwear";
 import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
 import { Mozambique } from "./components/Mozambique";
+import { Preload } from "./components/Preload";
 import { ProductDialog } from "./components/ProductDialog";
 import { StoreProvider, useStore } from "./lib/store";
 import { installReveal } from "./lib/reveal";
@@ -19,8 +20,8 @@ export default function App() {
   return (
     <MotionConfig>
       <StoreProvider>
+        <Preload />
         <Progress />
-        <Intro />
         <Header />
         <main>
           <Hero />
@@ -51,27 +52,6 @@ function Progress() {
       style={{ scaleX: x }}
       className="fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-linear-to-r from-sky-soft via-ice-100 to-sky-soft"
     />
-  );
-}
-
-/** Cortina de abertura: uma vez por sessão, curta e sem bloquear nada. */
-function Intro() {
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    if (sessionStorage.getItem("teemz.intro")) return;
-    sessionStorage.setItem("teemz.intro", "1");
-    setOn(true);
-    const t = setTimeout(() => setOn(false), 1550);
-    return () => clearTimeout(t);
-  }, []);
-  if (!on) return null;
-  return (
-    <div aria-hidden className="intro-curtain fixed inset-0 z-[70] grid place-items-center bg-claret-900">
-      <div className="flex flex-col items-center gap-4">
-        <span className="logo-mark intro-mark h-16 text-sky-soft" />
-        <span className="text-[0.8rem] font-semibold tracking-[0.42em] text-sky-soft/70 uppercase">Tee Mz</span>
-      </div>
-    </div>
   );
 }
 
